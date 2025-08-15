@@ -6,6 +6,7 @@ set -o errexit
 set -o pipefail
 set -o nounset
 
+. /etc/os-release
 # VARIABLES/CONSTANTS ##########################################################
 
 # Variables set (indirectly) by the user
@@ -115,7 +116,7 @@ USERDATA/%P                    mountpoint=/home/%P canmount=on com.ubuntu.zsys:b
 '
 c_zfs_mount_dir=/mnt
 c_installed_os_mount_dir=/target
-declare -A c_supported_linux_distributions=([Debian]="10 11" [Ubuntu]="18.04 20.04 22.04" [UbuntuServer]="18.04 20.04 22.04" [LinuxMint]="19.1 19.2 19.3" [Linuxmint]="20 20.1" [elementary]=5.1)
+declare -A c_supported_linux_distributions=([Debian]="10 11 12 13" [Ubuntu]="18.04 20.04 22.04 24.04" [UbuntuServer]="18.04 20.04 22.04 24.04" [LinuxMint]="19.1 19.2 19.3" [Linuxmint]="20 20.1" [elementary]=5.1)
 c_temporary_volume_size=12  # gigabytes; large enough - Debian, for example, takes ~8 GiB.
 c_passphrase_named_pipe=$(dirname "$(mktemp)")/zfs-installer.pp.fifo
 c_dns=8.8.8.8
@@ -961,11 +962,11 @@ function install_host_zfs_packages_Debian {
   if [[ ${ZFS_SKIP_LIVE_ZFS_MODULE_INSTALL:-} != "1" ]]; then
     echo "zfs-dkms zfs-dkms/note-incompatible-licenses note true" | debconf-set-selections
 
-    echo "deb http://deb.debian.org/debian buster contrib" >> /etc/apt/sources.list
-    echo "deb http://deb.debian.org/debian buster-backports main contrib" >> /etc/apt/sources.list
+    echo "deb http://deb.debian.org/debian ${VERSION_CODENAME} contrib" >> /etc/apt/sources.list
+    echo "deb http://deb.debian.org/debian ${VERSION_CODENAME}-backports main contrib" >> /etc/apt/sources.list
     apt update
 
-    apt install --yes -t buster-backports zfs-dkms
+    apt install --yes -t ${VERSION_CODENAME}-backports zfs-dkms
 
     modprobe zfs
   fi
@@ -1415,15 +1416,15 @@ function install_jail_zfs_packages {
 }
 
 function install_jail_zfs_packages_Debian {
-  chroot_execute 'echo "deb http://deb.debian.org/debian buster main contrib"     >> /etc/apt/sources.list'
-  chroot_execute 'echo "deb-src http://deb.debian.org/debian buster main contrib" >> /etc/apt/sources.list'
+  chroot_execute 'echo "deb http://deb.debian.org/debian ${VERSION_CODENAME} main contrib"     >> /etc/apt/sources.list'
+  chroot_execute 'echo "deb-src http://deb.debian.org/debian ${VERSION_CODENAME} main contrib" >> /etc/apt/sources.list'
 
-  chroot_execute 'echo "deb http://deb.debian.org/debian buster-backports main contrib"     >> /etc/apt/sources.list.d/buster-backports.list'
-  chroot_execute 'echo "deb-src http://deb.debian.org/debian buster-backports main contrib" >> /etc/apt/sources.list.d/buster-backports.list'
+  chroot_execute 'echo "deb http://deb.debian.org/debian ${VERSION_CODENAME}-backports main contrib"     >> /etc/apt/sources.list.d/${VERSION_CODENAME}-backports.list'
+  chroot_execute 'echo "deb-src http://deb.debian.org/debian ${VERSION_CODENAME}-backports main contrib" >> /etc/apt/sources.list.d/${VERSION_CODENAME}-backports.list'
 
   chroot_execute 'cat > /etc/apt/preferences.d/90_zfs <<APT
 Package: libnvpair1linux libuutil1linux libzfs2linux libzpool2linux zfs-dkms zfs-initramfs zfs-test zfsutils-linux zfsutils-linux-dev zfs-zed
-Pin: release n=buster-backports
+Pin: release n=${VERSION_CODENAME}-backports
 Pin-Priority: 990
 APT'
 
