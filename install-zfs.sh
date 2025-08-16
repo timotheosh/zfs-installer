@@ -654,7 +654,7 @@ function install_host_base_packages {
   # the other packages are each required by different distros, so for simplicity, they're all packed
   # together.
   #
-  apt install -y efibootmgr dialog software-properties-common
+  apt install -y efibootmgr dialog #software-properties-common
 }
 
 function select_disks {
@@ -953,7 +953,7 @@ function install_host_zfs_packages {
 
   # Required only by some distros.
   #
-  apt install --yes zfsutils-linux
+  apt install --yes zfsutils-linux gdisk
 
   zfs --version > "$c_zfs_module_version_log" 2>&1
 }
@@ -963,10 +963,10 @@ function install_host_zfs_packages_Debian {
     echo "zfs-dkms zfs-dkms/note-incompatible-licenses note true" | debconf-set-selections
 
     echo "deb http://deb.debian.org/debian ${VERSION_CODENAME} contrib" >> /etc/apt/sources.list
-    echo "deb http://deb.debian.org/debian ${VERSION_CODENAME}-backports main contrib" >> /etc/apt/sources.list
+    #echo "deb http://deb.debian.org/debian ${VERSION_CODENAME}-backports main contrib" >> /etc/apt/sources.list
     apt update
 
-    apt install --yes -t ${VERSION_CODENAME}-backports zfs-dkms
+    apt install --yes -t ${VERSION_CODENAME} zfs-dkms
 
     modprobe zfs
   fi
@@ -1388,7 +1388,7 @@ function prepare_jail {
 # Same principle as install_host_base_packages().
 #
 function install_jail_base_packages {
-  chroot_execute "apt install --yes rsync grub-efi-amd64-signed shim-signed software-properties-common"
+  chroot_execute "apt install --yes rsync grub-efi-amd64-signed shim-signed" # software-properties-common
 }
 
 # See install_host_zfs_packages() for some comments.
@@ -1419,12 +1419,12 @@ function install_jail_zfs_packages_Debian {
   chroot_execute 'echo "deb http://deb.debian.org/debian ${VERSION_CODENAME} main contrib"     >> /etc/apt/sources.list'
   chroot_execute 'echo "deb-src http://deb.debian.org/debian ${VERSION_CODENAME} main contrib" >> /etc/apt/sources.list'
 
-  chroot_execute 'echo "deb http://deb.debian.org/debian ${VERSION_CODENAME}-backports main contrib"     >> /etc/apt/sources.list.d/${VERSION_CODENAME}-backports.list'
-  chroot_execute 'echo "deb-src http://deb.debian.org/debian ${VERSION_CODENAME}-backports main contrib" >> /etc/apt/sources.list.d/${VERSION_CODENAME}-backports.list'
+  #chroot_execute 'echo "deb http://deb.debian.org/debian ${VERSION_CODENAME}-backports main contrib"     >> /etc/apt/sources.list.d/${VERSION_CODENAME}-backports.list'
+  #chroot_execute 'echo "deb-src http://deb.debian.org/debian ${VERSION_CODENAME}-backports main contrib" >> /etc/apt/sources.list.d/${VERSION_CODENAME}-backports.list'
 
   chroot_execute 'cat > /etc/apt/preferences.d/90_zfs <<APT
 Package: libnvpair1linux libuutil1linux libzfs2linux libzpool2linux zfs-dkms zfs-initramfs zfs-test zfsutils-linux zfsutils-linux-dev zfs-zed
-Pin: release n=${VERSION_CODENAME}-backports
+Pin: release n=${VERSION_CODENAME}
 Pin-Priority: 990
 APT'
 
